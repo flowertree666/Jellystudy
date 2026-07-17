@@ -1,0 +1,258 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: jellystudy-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: 123456
+      MONGO_INITDB_DATABASE: jellystudy
+    volumes:
+      - mongodb_data:/data/db
+  redis:
+    image: redis:7.2-alpine
+    container_name: jellystudy-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+  redisinsight:
+    image: m.daocloud.io/docker.io/redis/redisinsight:latest
+    container_name: jellystudy-redisinsight
+    restart: unless-stopped
+    depends_on:
+      - redis
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight_data:/data
+  rabbitmq:
+    image: m.daocloud.io/docker.io/library/rabbitmq:3-management
+    container_name: jellystudy-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+  nacos:
+    image: nacos/nacos-server:v2.4.3
+    container_name: jellystudy-nacos-2x
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 256m
+      JVM_XMX: 256m
+      JVM_XMN: 128m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: jellystudy-zipkin
+    restart: unless-stopped
+    ports:
+      - "9411:9411"
+  knowledge-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_JAR: jellystudy-knowledge-app/target/jellystudy-knowledge-app-0.0.1-SNAPSHOT.jar
+    container_name: jellystudy-knowledge-app
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - nacos
+      - zipkin
+    environment:
+      SERVER_PORT: 8080
+      DUBBO_PORT: 50051
+      MONGODB_URI: mongodb://admin:123456@mongodb:27017/jellystudy?authSource=admin
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+    ports:
+      - "8081:8080"
+      - "50051:50051"
+  evaluation-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_JAR: jellystudy-evaluation-app/target/jellystudy-evaluation-app-0.0.1-SNAPSHOT.jar
+    container_name: jellystudy-evaluation-app
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - nacos
+      - zipkin
+    environment:
+      SERVER_PORT: 8080
+      DUBBO_PORT: 50053
+      MONGODB_URI: mongodb://admin:123456@mongodb:27017/jellystudy?authSource=admin
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    ports:
+      - "8083:8080"
+      - "50053:50053"
+  question-app-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_JAR: jellystudy-question-app/target/jellystudy-question-app-0.0.1-SNAPSHOT.jar
+    container_name: jellystudy-question-app-1
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - redis
+      - nacos
+      - zipkin
+      - knowledge-app
+      - evaluation-app
+    environment:
+      INSTANCE_NAME: question-app-1
+      SERVER_PORT: 8080
+      DUBBO_PORT: 50052
+      MONGODB_URI: mongodb://admin:123456@mongodb:27017/jellystudy?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+    ports:
+      - "8082:8080"
+      - "50052:50052"
+  question-app-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_JAR: jellystudy-question-app/target/jellystudy-question-app-0.0.1-SNAPSHOT.jar
+    container_name: jellystudy-question-app-2
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - redis
+      - nacos
+      - zipkin
+      - knowledge-app
+      - evaluation-app
+    environment:
+      INSTANCE_NAME: question-app-2
+      SERVER_PORT: 8080
+      DUBBO_PORT: 50054
+      MONGODB_URI: mongodb://admin:123456@mongodb:27017/jellystudy?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+    ports:
+      - "8084:8080"
+      - "50054:50054"
+  growth-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_JAR: jellystudy-growth-app/target/jellystudy-growth-app-0.0.1-SNAPSHOT.jar
+    container_name: jellystudy-growth-app
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - redis
+      - rabbitmq
+      - nacos
+      - zipkin
+      - question-app-1
+      - question-app-2
+    environment:
+      INSTANCE_NAME: growth-app
+      SERVER_PORT: 8080
+      DUBBO_PORT: 50055
+      MONGODB_URI: mongodb://admin:123456@mongodb:27017/jellystudy?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    ports:
+      - "8085:8080"
+      - "50055:50055"
+  topic-tree-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_JAR: jellystudy-topic-tree-app/target/jellystudy-topic-tree-app-0.0.1-SNAPSHOT.jar
+    container_name: jellystudy-topic-tree-app
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - redis
+      - rabbitmq
+      - nacos
+      - zipkin
+    environment:
+      SERVER_PORT: 8080
+      DUBBO_PORT: 50056
+      MONGODB_URI: mongodb://admin:123456@mongodb:27017/jellystudy?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    ports:
+      - "8086:8080"
+      - "50056:50056"
+  opposition-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_JAR: jellystudy-opposition-app/target/jellystudy-opposition-app-0.0.1-SNAPSHOT.jar
+    container_name: jellystudy-opposition-app
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - redis
+      - rabbitmq
+      - nacos
+      - zipkin
+      - question-app-1
+      - question-app-2
+    environment:
+      SERVER_PORT: 8080
+      DUBBO_PORT: 50057
+      MONGODB_URI: mongodb://admin:123456@mongodb:27017/jellystudy?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    ports:
+      - "8087:8080"
+      - "50057:50057"
+
+volumes:
+  mongodb_data:
+  redisinsight_data:

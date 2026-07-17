@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: jellystudy-question-app
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://admin:123456@localhost:27017/jellystudy?authSource=admin}
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: 0
+      timeout: 2s
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+  web:
+    resources:
+      cache:
+        period: 0
+        cachecontrol:
+          no-store: true
+
+server:
+  port: ${SERVER_PORT:8082}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://127.0.0.1:9411/api/v2/spans}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}] "
+
+dubbo:
+  application:
+    name: jellystudy-question-dubbo
+  registry:
+    address: nacos://${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+    use-as-config-center: false
+    use-as-metadata-center: false
+  protocol:
+    name: tri
+    port: ${DUBBO_PORT:50052}
+  consumer:
+    check: false
+
+jellystudy:
+  runtime:
+    instance-name: ${INSTANCE_NAME:question-app}
+  nacos:
+    data-id: ${NACOS_CONFIG_DATA_ID:jellystudy-question-app.properties}
+    group: ${NACOS_CONFIG_GROUP:DEFAULT_GROUP}
+    timeout-ms: ${NACOS_CONFIG_TIMEOUT_MS:3000}
+  rabbitmq:
+    exchange: ${JELLYSTUDY_RABBITMQ_EXCHANGE:jellystudy.events}

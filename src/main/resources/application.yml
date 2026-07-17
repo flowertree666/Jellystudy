@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: jellystudy-mongodb-lab
+  data:
+    mongodb:
+      uri: mongodb://admin:123456@localhost:27017/jellystudy?authSource=admin
+  web:
+    resources:
+      cache:
+        period: 0
+        cachecontrol:
+          no-store: true
+
+server:
+  port: 8080

@@ -1,0 +1,4 @@
+﻿NAMES=jellystudy-redis STATUS=Up 10 minutes PORTS=0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+NAMES=jellystudy-nacos-2x STATUS=Up 10 minutes PORTS=0.0.0.0:8848->8848/tcp, [::]:8848->8848/tcp, 0.0.0.0:9848-9849->9848-9849/tcp, [::]:9848-9849->9848-9849/tcp
+NAMES=jellystudy-zipkin STATUS=Up 10 minutes (healthy) PORTS=0.0.0.0:9411->9411/tcp, [::]:9411->9411/tcp
+NAMES=mongodb STATUS=Up 10 minutes PORTS=0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp

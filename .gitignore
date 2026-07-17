@@ -1,0 +1,28 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Maven build output
+.m2/
+target/
+**/target/
+
+# Runtime data and bundled tools
+run/
+tools/
+
+# IDE and OS metadata
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs and generated diagnostics
+*.log
+tmp_*
+live_*
+load-test-*-result.json
+*classpath.txt
+effective-pom.xml

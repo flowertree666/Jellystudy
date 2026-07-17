@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JellyStudy 问答社区</title>
+  <link rel="stylesheet" href="/style.css?v=20260616-growth-archive">
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-mark">J</div>
+      <div>
+        <h1>JellyStudy</h1>
+        <p>学习问答与知识探索社区</p>
+      </div>
+    </div>
+    <nav class="top-nav">
+      <button id="home-tab" class="nav-btn active" type="button">首页</button>
+      <button id="topic-tree-tab" class="nav-btn" type="button">话题树</button>
+      <button id="opposition-tab" class="nav-btn" type="button">对立挑战</button>
+      <button id="growth-tab" class="nav-btn" type="button">成长中心</button>
+      <button id="refresh-btn" class="nav-btn" type="button">刷新</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home-view" class="view active-view">
+      <section class="hero-card">
+        <div>
+          <p class="eyebrow">JELLYSTUDY 问答</p>
+          <h2>提出问题，深入解答，连接知识</h2>
+          <p>围绕课程知识点提问、回答、评论与评测，查看热门问题、推荐问题和 AI 自动分析结果。</p>
+        </div>
+        <button id="scroll-feed-btn" class="primary-btn" type="button">浏览问题</button>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span>问题总数</span>
+          <strong id="total-questions">0</strong>
+        </article>
+        <article class="stat-card hot-card">
+          <span>最热问题 TOP 3</span>
+          <div id="hot-question-list" class="hot-question-list"><strong>暂无</strong></div>
+        </article>
+        <article class="stat-card clickable">
+          <span>高赞回答</span>
+          <strong id="top-answer-title">暂无</strong>
+        </article>
+      </section>
+
+      <section class="question-composer">
+        <div class="section-head">
+          <h3>发起提问</h3>
+          <span>把你的学习疑问发布到社区</span>
+        </div>
+        <form id="question-form" class="question-form">
+          <div class="form-row">
+            <input id="question-author-id" type="text" value="u-web-question" placeholder="提问人 ID" required>
+            <input id="question-author-name" type="text" value="网页提问用户" placeholder="提问人姓名" required>
+          </div>
+          <input id="question-title" type="text" placeholder="请输入问题标题" required>
+          <textarea id="question-content" rows="4" placeholder="请输入问题背景、已尝试方法和希望获得的帮助" required></textarea>
+          <div class="knowledge-picker">
+            <label for="question-knowledge-new">知识点（可输入多个，使用逗号分隔）</label>
+            <input id="question-knowledge-new" type="text" placeholder="例如：微服务架构, Redis 缓存设计" required>
+            <p>发布问题时会自动关联或创建知识点，便于后续话题树扩展和成长推荐。</p>
+          </div>
+          <input id="question-tags" type="text" placeholder="标签，多个标签用逗号分隔">
+          <button class="primary-btn" type="submit">发布问题</button>
+        </form>
+      </section>
+
+      <section class="content-layout">
+        <section class="feed-panel">
+          <div class="section-head">
+            <h3>问题列表</h3>
+            <span id="feed-count">0 个问题</span>
+          </div>
+          <div id="question-feed" class="question-feed"></div>
+        </section>
+
+        <aside class="side-panel">
+          <div class="side-card">
+            <h3>社区概览</h3>
+            <p>查看热门问题、高赞回答、推荐问题以及与知识点关联的问题集合。</p>
+          </div>
+          <div class="side-card">
+            <h3>高赞回答</h3>
+            <div id="top-answer-list" class="mini-list"></div>
+          </div>
+          <div class="side-card">
+            <h3>推荐问题</h3>
+            <div id="recommendation-list" class="mini-list"></div>
+          </div>
+          <div class="side-card">
+            <h3>知识点相关问题</h3>
+            <div class="knowledge-query">
+              <select id="knowledge-point-filter"><option value="">请选择知识点</option></select>
+              <button id="knowledge-point-query-btn" class="ghost-btn compact-btn" type="button">查询</button>
+            </div>
+            <div class="knowledge-query">
+              <input id="knowledge-point-search-text" type="text" placeholder="输入知识点名称搜索">
+              <button id="knowledge-point-search-btn" class="ghost-btn compact-btn" type="button">搜索</button>
+            </div>
+            <div id="knowledge-point-question-list" class="mini-list"></div>
+          </div>
+        </aside>
+      </section>
+    </section>
+
+    <section id="growth-view" class="view growth-stage">
+      <section class="growth-museum-app">
+        <aside class="growth-museum-rail">
+          <div class="growth-museum-brand">
+            <div class="growth-museum-brand-mark">J</div>
+            <div>
+              <strong>JellyStudy</strong>
+              <span>成长档案馆</span>
+            </div>
+          </div>
+
+          <nav class="growth-museum-nav">
+            <button class="growth-museum-link is-active" type="button" data-growth-mode="overview">成长中心</button>
+            <button class="growth-museum-link" type="button" data-growth-mode="record">学习轨迹</button>
+            <button class="growth-museum-link" type="button" data-growth-mode="knowledge">知识图谱</button>
+            <button class="growth-museum-link" type="button" data-growth-mode="badges">徽章成就</button>
+            <button class="growth-museum-link" type="button" data-growth-mode="tasks">我的任务</button>
+          </nav>
+
+          <div class="growth-museum-profile">
+            <div class="growth-museum-avatar">同</div>
+            <div>
+              <strong>同学用户</strong>
+              <span>成长档案已载入</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="growth-museum-main">
+          <div class="growth-museum-topline">
+            <div>
+              <p class="growth-kicker">成长中心</p>
+              <h2>以时间为轴，整理每一次学习留下的成长证据。</h2>
+            </div>
+            <div class="growth-user-form growth-museum-console">
+              <div class="growth-console-head">
+                <span>档案检索</span>
+                <small>切换用户并刷新成长档案</small>
+              </div>
+              <label for="growth-user-id">用户 ID</label>
+              <div class="growth-user-row">
+                <input id="growth-user-id" type="text" value="u-growth" placeholder="输入用户 ID">
+                <button id="growth-load-btn" class="primary-btn" type="button">查询成长</button>
+              </div>
+              <div class="growth-user-row">
+                <button id="growth-rebuild-btn" class="ghost-btn" type="button">重生成 AI 报告</button>
+              </div>
+            </div>
+          </div>
+
+          <section id="growth-overview-panel" class="growth-museum-summary">
+            <article class="growth-stat-card growth-stat-panel">
+              <span>总积分</span>
+              <strong id="growth-total-points">0</strong>
+            </article>
+            <article class="growth-stat-card growth-stat-panel">
+              <span>成长等级</span>
+              <strong id="growth-level">Lv.1</strong>
+            </article>
+            <article class="growth-stat-card growth-stat-panel">
+              <span>当前称号</span>
+              <strong id="growth-title">新手贡献者</strong>
+            </article>
+            <article class="growth-stat-card growth-stat-panel">
+              <span>活跃天数</span>
+              <strong id="growth-active-days">0</strong>
+            </article>
+          </section>
+
+          <section class="growth-museum-canvas">
+            <div class="growth-museum-leftcol">
+              <article id="growth-report-panel" class="growth-paper growth-panel growth-paper-feature">
+                <div class="growth-paper-head">
+                  <div>
+                    <p class="growth-paper-label">成长解读</p>
+                    <h3>AI 成长报告</h3>
+                  </div>
+                  <span>基于社区行为自动生成</span>
+                </div>
+                <div id="growth-ai-report" class="growth-report-card growth-report-card-feature"></div>
+              </article>
+
+              <div class="growth-museum-dual">
+                <article id="growth-focus-panel" class="growth-paper growth-panel">
+                  <div class="growth-paper-head">
+                    <div>
+                      <p class="growth-paper-label">当前焦点</p>
+                      <h3>学习聚焦建议</h3>
+                    </div>
+                    <span>把成长行为自然映射到知识树</span>
+                  </div>
+                  <div id="growth-learning-focus" class="growth-report-card"></div>
+                </article>
+
+                <article id="growth-knowledge-panel" class="growth-paper growth-panel growth-paper-knowledge">
+                  <div class="growth-paper-head">
+                    <div>
+                      <p class="growth-paper-label">知识树预览</p>
+                      <h3>知识树预览</h3>
+                    </div>
+                    <span>从推荐知识点继续展开</span>
+                  </div>
+                  <div id="growth-selected-knowledge-point" class="growth-activity-summary growth-preview-summary"></div>
+                  <div id="growth-topic-children-list" class="mini-list growth-mini-node-list"></div>
+                  <div class="growth-tree-actions">
+                    <button id="growth-open-topic-tree-btn" class="ghost-btn compact-btn" type="button">进入话题树视图</button>
+                  </div>
+                </article>
+              </div>
+
+              <article id="growth-record-panel" class="growth-paper growth-panel growth-paper-emphasis">
+                <div class="growth-paper-head">
+                  <div>
+                    <p class="growth-paper-label">成长轨迹</p>
+                    <h3>最近成长记录</h3>
+                  </div>
+                  <span>最近 10 条成长流水</span>
+                </div>
+                <div id="growth-record-list" class="growth-timeline-list"></div>
+              </article>
+
+              <div class="growth-museum-bottom">
+                <article id="growth-recommend-panel" class="growth-paper growth-panel">
+                  <div class="growth-paper-head">
+                    <div>
+                      <p class="growth-paper-label">下一步推荐</p>
+                      <h3>推荐知识点</h3>
+                    </div>
+                    <span>根据成长记录与浏览历史推荐</span>
+                  </div>
+                  <div id="growth-recommendation-list" class="growth-recommendation-grid"></div>
+                </article>
+
+                <article id="growth-related-panel" class="growth-paper growth-panel">
+                  <div class="growth-paper-head">
+                    <div>
+                      <p class="growth-paper-label">相关内容</p>
+                      <h3>相关问题推荐</h3>
+                    </div>
+                    <span>从问题进入更具体的讨论</span>
+                  </div>
+                  <div id="growth-related-question-list" class="mini-list"></div>
+                </article>
+              </div>
+            </div>
+
+            <div class="growth-museum-rightcol">
+              <article id="growth-activity-panel" class="growth-side-cabinet growth-panel growth-activity-cabinet">
+                <div class="growth-paper-head">
+                  <div>
+                    <p class="growth-paper-label">档案摘要</p>
+                    <h3>互助数据概览</h3>
+                  </div>
+                  <span>提问、回答、获赞与评论</span>
+                </div>
+                <div id="growth-activity-summary" class="growth-activity-summary growth-activity-grid"></div>
+              </article>
+
+              <article id="growth-task-panel" class="growth-side-cabinet growth-panel">
+                <div class="growth-paper-head">
+                  <div>
+                    <p class="growth-paper-label">阶段任务</p>
+                    <h3>成长任务</h3>
+                  </div>
+                  <span>把目标拆成可完成的动作</span>
+                </div>
+                <div id="growth-task-list" class="mini-list"></div>
+              </article>
+
+              <article id="growth-badge-panel" class="growth-side-cabinet growth-panel growth-achievement-cabinet">
+                <div class="growth-paper-head">
+                  <div>
+                    <p class="growth-paper-label">馆藏成就</p>
+                    <h3>徽章与成就</h3>
+                  </div>
+                  <span>你的长期积累与阶段认证</span>
+                </div>
+                <div id="growth-badge-list" class="mini-list growth-badge-list"></div>
+              </article>
+
+              <article id="growth-leaderboard-panel" class="growth-side-cabinet growth-panel">
+                <div class="growth-paper-head">
+                  <div>
+                    <p class="growth-paper-label">同伴参照</p>
+                    <h3>成长排行榜</h3>
+                  </div>
+                  <span>用优秀样本校准自己的节奏</span>
+                </div>
+                <div id="growth-leaderboard-list" class="mini-list"></div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+    </section>
+
+    <section id="topic-tree-view" class="view">
+      <section class="hero-card growth-hero">
+        <div>
+          <p class="eyebrow">话题树</p>
+          <h2>AI 话题树归纳</h2>
+          <p class="growth-hero-copy">从父知识点出发，自动扩展子知识点并形成结构化话题树。</p>
+        </div>
+      </section>
+      <section class="growth-layout">
+        <section class="feed-panel growth-main-panel">
+          <div class="section-head"><h3>父知识点列表</h3><span>点击知识点后可查看或生成子知识点</span></div>
+          <div id="topic-root-list" class="mini-list"></div>
+        </section>
+        <aside class="side-panel growth-side-panel">
+          <div class="side-card"><h3>当前父知识点</h3><div id="topic-current-root" class="growth-activity-summary"></div></div>
+          <div class="side-card"><h3>子知识点树</h3><div id="topic-children-list" class="mini-list"></div></div>
+          <div class="side-card"><button id="topic-generate-btn" class="primary-btn" type="button">AI 生成子知识点</button></div>
+        </aside>
+      </section>
+    </section>
+
+    <section id="opposition-view" class="view">
+      <section class="hero-card growth-hero">
+        <div>
+          <p class="eyebrow">对立挑战</p>
+          <h2>对立挑战</h2>
+          <p class="growth-hero-copy">识别具有明确观点对立的问题，并按正方、反方结构化展示回答。</p>
+        </div>
+      </section>
+      <section class="growth-layout">
+        <section class="feed-panel growth-main-panel">
+          <div class="section-head"><h3>问题列表</h3><span>选择问题后执行 AI 对立分析</span></div>
+          <div id="opposition-question-list" class="mini-list"></div>
+        </section>
+        <aside class="side-panel growth-side-panel">
+          <div class="side-card"><h3>AI 对立判断</h3><div id="opposition-analysis-card" class="growth-report-card"></div></div>
+          <div class="side-card"><h3>正反观点摘要</h3><div id="opposition-summary-card" class="mini-list"></div></div>
+          <div class="side-card"><button id="opposition-analyze-btn" class="primary-btn" type="button">分析当前问题</button></div>
+        </aside>
+      </section>
+    </section>
+
+    <section id="detail-view" class="view">
+      <button id="back-btn" class="ghost-btn" type="button">返回首页</button>
+      <article id="question-detail" class="detail-card"></article>
+      <section class="answer-composer">
+        <div class="section-head"><h3>撰写回答</h3><span>分享你的理解与观点</span></div>
+        <form id="answer-form" class="answer-form">
+          <div class="form-row">
+            <input id="answer-author-id" type="text" value="u-web-answer" placeholder="回答人 ID" required>
+            <input id="answer-author-name" type="text" value="网页回答用户" placeholder="回答人姓名" required>
+          </div>
+          <select id="answer-stance">
+            <option value="">普通回答</option>
+            <option value="SUPPORT">正方</option>
+            <option value="OPPOSE">反方</option>
+          </select>
+          <select id="parent-answer-id"><option value="">作为顶层回答发布</option></select>
+          <textarea id="answer-content" rows="4" placeholder="请输入你的回答内容" required></textarea>
+          <button class="primary-btn" type="submit">发布回答</button>
+        </form>
+      </section>
+      <section class="answers-panel">
+        <div class="section-head"><h3>全部回答</h3><span id="answer-count">0 个回答</span></div>
+        <div id="answer-list" class="answer-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="growth-tree-modal" class="growth-tree-modal" hidden>
+    <div id="growth-tree-modal-backdrop" class="growth-tree-modal-backdrop"></div>
+    <div class="growth-tree-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="growth-tree-modal-title">
+      <div class="growth-tree-modal-head">
+        <div>
+          <p class="growth-paper-label">知识树弹窗预览</p>
+          <h3 id="growth-tree-modal-title">推荐知识点树</h3>
+        </div>
+        <button id="growth-tree-modal-close" class="ghost-btn compact-btn" type="button">关闭</button>
+      </div>
+      <div id="growth-tree-modal-body" class="growth-tree-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="/app.js?v=20260616-growth-archive"></script>
+</body>
+</html>

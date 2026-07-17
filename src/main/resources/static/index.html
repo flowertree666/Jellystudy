@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JellyStudy 问答</title>
+    <link rel="stylesheet" href="/style.css?v=20260422-knowledge-dropdown">
+</head>
+<body>
+<div class="app-shell">
+    <header class="top-bar">
+        <div class="brand">
+            <div class="brand-mark">J</div>
+            <div>
+                <h1>JellyStudy</h1>
+                <p>学习问答社区</p>
+            </div>
+        </div>
+        <nav class="top-nav">
+            <button id="home-tab" class="nav-btn active" type="button">首页</button>
+            <button id="refresh-btn" class="nav-btn" type="button">刷新</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home-view" class="view active-view">
+            <section class="hero-card">
+                <div>
+                    <p class="eyebrow">MongoDB 问答系统</p>
+                    <h2>发现问题，沉淀回答</h2>
+                </div>
+                <button id="scroll-feed-btn" class="primary-btn" type="button">浏览问题</button>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <span>问题总数</span>
+                    <strong id="total-questions">0</strong>
+                </article>
+                <article id="hot-question-card" class="stat-card hot-card">
+                    <span>最热问题 TOP 3</span>
+                    <div id="hot-question-list" class="hot-question-list">
+                        <strong>暂无</strong>
+                    </div>
+                </article>
+                <article id="top-answer-card" class="stat-card clickable">
+                    <span>高赞回答</span>
+                    <strong id="top-answer-title">暂无</strong>
+                </article>
+            </section>
+
+            <section class="question-composer">
+                <div class="section-head">
+                    <h3>发起提问</h3>
+                    <span>把你的学习疑问发布到社区</span>
+                </div>
+                <form id="question-form" class="question-form">
+                    <div class="form-row">
+                        <input id="question-author-id" type="text" value="u-web-question" placeholder="提问人 ID" required>
+                        <input id="question-author-name" type="text" value="网页提问用户" placeholder="提问人姓名" required>
+                    </div>
+                    <input id="question-title" type="text" placeholder="请输入问题标题" required>
+                    <textarea id="question-content" rows="4" placeholder="详细描述你的问题背景、尝试过的方法和希望获得的帮助" required></textarea>
+                    <div class="knowledge-picker">
+                        <label for="question-knowledge-toggle">知识点（必填，可多选）</label>
+                        <div id="question-knowledge-select" class="knowledge-select">
+                            <button id="question-knowledge-toggle" class="knowledge-select-btn" type="button" aria-expanded="false">
+                                正在加载知识点...
+                            </button>
+                            <div id="question-knowledge-menu" class="knowledge-menu" hidden></div>
+                        </div>
+                        <div id="question-knowledge-selected" class="selected-knowledge"></div>
+                        <input id="question-knowledge-new" type="text" placeholder="也可以输入新知识点，多个用逗号、顿号或分号分隔">
+                        <p>发布时会把手动输入的新知识点自动加入知识点库，下次可直接从下拉框选择。</p>
+                    </div>
+                    <input id="question-tags" type="text" placeholder="标签，多个标签用逗号分隔">
+                    <button class="primary-btn" type="submit">发布问题</button>
+                </form>
+            </section>
+
+            <section class="content-layout">
+                <section class="feed-panel">
+                    <div class="section-head">
+                        <h3>问题列表</h3>
+                        <span id="feed-count">0 个问题</span>
+                    </div>
+                    <div id="question-feed" class="question-feed"></div>
+                </section>
+
+                <aside class="side-panel">
+                    <div class="side-card">
+                        <h3>社区概览</h3>
+                        <p>问题按热度、回答数和更新时间展示，点击任意问题即可进入详情页。</p>
+                    </div>
+                    <div class="side-card">
+                        <h3>高赞回答</h3>
+                        <div id="top-answer-list" class="mini-list"></div>
+                    </div>
+                    <div class="side-card">
+                        <h3>推荐问题</h3>
+                        <div id="recommendation-list" class="mini-list"></div>
+                    </div>
+                    <div class="side-card">
+                        <h3>知识点相关问题</h3>
+                        <div class="knowledge-query">
+                            <select id="knowledge-point-filter">
+                                <option value="">正在加载知识点...</option>
+                            </select>
+                            <button id="knowledge-point-query-btn" class="ghost-btn compact-btn" type="button">查询</button>
+                        </div>
+                        <div class="knowledge-query">
+                            <input id="knowledge-point-search-text" type="text" placeholder="输入知识点名称或编码搜索">
+                            <button id="knowledge-point-search-btn" class="ghost-btn compact-btn" type="button">搜索</button>
+                        </div>
+                        <div id="knowledge-point-question-list" class="mini-list"></div>
+                    </div>
+                </aside>
+            </section>
+        </section>
+
+        <section id="detail-view" class="view">
+            <button id="back-btn" class="ghost-btn" type="button">返回首页</button>
+            <article id="question-detail" class="detail-card"></article>
+            <section class="answer-composer">
+                <div class="section-head">
+                    <h3>写回答</h3>
+                    <span>分享你的理解</span>
+                </div>
+                <form id="answer-form" class="answer-form">
+                    <div class="form-row">
+                        <input id="answer-author-id" type="text" value="u-web-answer" placeholder="回答人 ID" required>
+                        <input id="answer-author-name" type="text" value="网页回答用户" placeholder="回答人姓名" required>
+                    </div>
+                    <select id="parent-answer-id">
+                        <option value="">作为顶层回答发布</option>
+                    </select>
+                    <textarea id="answer-content" rows="4" placeholder="请输入你的回答内容" required></textarea>
+                    <button class="primary-btn" type="submit">发布回答</button>
+                </form>
+            </section>
+            <section class="answers-panel">
+                <div class="section-head">
+                    <h3>全部回答</h3>
+                    <span id="answer-count">0 个回答</span>
+                </div>
+                <div id="answer-list" class="answer-list"></div>
+            </section>
+        </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+</div>
+
+<script src="/app.js?v=20260422-knowledge-dropdown"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: jellystudy-growth-app
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://admin:123456@localhost:27017/jellystudy?authSource=admin}
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: 1
+      timeout: 2s
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+server:
+  port: ${SERVER_PORT:8085}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://127.0.0.1:9411/api/v2/spans}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}] "
+
+dubbo:
+  application:
+    name: jellystudy-growth-dubbo
+  registry:
+    address: nacos://${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+    use-as-config-center: false
+    use-as-metadata-center: false
+  protocol:
+    name: tri
+    port: ${DUBBO_PORT:50055}
+  consumer:
+    check: false
+
+deepseek:
+  base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+  api-key: ${DEEPSEEK_API_KEY:}
+  model: ${DEEPSEEK_MODEL:deepseek-chat}
+
+jellystudy:
+  runtime:
+    instance-name: ${INSTANCE_NAME:growth-app}
+  nacos:
+    data-id: ${NACOS_CONFIG_DATA_ID:jellystudy-growth-app.properties}
+    group: ${NACOS_CONFIG_GROUP:DEFAULT_GROUP}
+    timeout-ms: ${NACOS_CONFIG_TIMEOUT_MS:3000}
+  growth:
+    leaderboard-cache-ttl-seconds: ${GROWTH_LEADERBOARD_TTL_SECONDS:300}
+    summary-cache-ttl-seconds: ${GROWTH_SUMMARY_TTL_SECONDS:300}
+    points:
+      answer-created: ${GROWTH_POINTS_ANSWER_CREATED:5}
+      answer-liked: ${GROWTH_POINTS_ANSWER_LIKED:2}
+      comment-created: ${GROWTH_POINTS_COMMENT_CREATED:1}
+      question-created: ${GROWTH_POINTS_QUESTION_CREATED:3}
+    rabbitmq:
+      exchange: ${GROWTH_RABBITMQ_EXCHANGE:jellystudy.events}
+      queue: ${GROWTH_RABBITMQ_QUEUE:growth.events.queue}
+      routing-key-pattern: ${GROWTH_RABBITMQ_ROUTING_KEY_PATTERN:qa.#}
